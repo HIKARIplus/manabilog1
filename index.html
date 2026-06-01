@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="まなびログ">
+<meta name="theme-color" content="#2563eb">
+<title>まなびログ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1c1917;--ink2:#57534e;--ink3:#a8a29e;
+  --paper:#fafaf8;--surface:#ffffff;--rule:#e7e5e0;--rule2:#d6d3cd;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-bd:#bfdbfe;
+  --red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-bd:#bbf7d0;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;--purple-bd:#ddd6fe;
+  --teal:#0d9488;--teal-bg:#f0fdfa;--teal-bd:#99f6e4;
+  --r:8px;--r-lg:12px;
+  --nav-h:56px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+html{font-size:14px;-webkit-text-size-adjust:100%}
+body{font-family:'Zen Kaku Gothic New',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── デスクトップ: 左サイドバー ── */
+#app{display:flex;flex:1;min-height:100vh}
+#sidebar{
+  width:210px;background:var(--surface);border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;flex-shrink:0;
+  position:sticky;top:0;height:100vh;overflow-y:auto;z-index:10;
+}
+.sb-logo{padding:18px 18px 14px;border-bottom:1px solid var(--rule)}
+.sb-logo-name{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.sb-logo-sub{font-size:11px;color:var(--ink3);margin-top:2px;font-family:'DM Mono',monospace}
+.sb-section{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink3);padding:12px 18px 4px}
+.sb-item{
+  display:flex;align-items:center;gap:9px;padding:9px 18px;
+  font-size:13.5px;color:var(--ink2);cursor:pointer;
+  border-left:2.5px solid transparent;transition:background .1s,color .1s;user-select:none;
+}
+.sb-item:hover{background:var(--paper);color:var(--ink)}
+.sb-item.active{background:var(--accent-bg);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.sb-icon{font-size:17px;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px;font-family:'DM Mono',monospace}
+.sb-footer{margin-top:auto;padding:12px 18px;font-size:11px;color:var(--ink3);border-top:1px solid var(--rule);font-family:'DM Mono',monospace}
+
+/* ── モバイル: 下ナビ ── */
+#bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--surface);border-top:1px solid var(--rule);
+  z-index:200;
+  padding-bottom:var(--safe-b);
+}
+.bnav-inner{display:flex;height:var(--nav-h)}
+.bnav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-size:10px;color:var(--ink3);cursor:pointer;
+  padding:6px 2px;border:none;background:transparent;
+  transition:color .12s;-webkit-tap-highlight-color:transparent;
+  font-family:'Zen Kaku Gothic New',sans-serif;position:relative;
+}
+.bnav-item.active{color:var(--accent)}
+.bnav-icon{font-size:22px;line-height:1}
+.bnav-badge{
+  position:absolute;top:5px;right:calc(50% - 18px);
+  background:var(--red);color:#fff;font-size:9px;font-weight:700;
+  border-radius:999px;padding:1px 5px;font-family:'DM Mono',monospace;
+  min-width:16px;text-align:center;
+}
+
+/* ── メインコンテンツ ── */
+#main{flex:1;padding:28px 32px;min-height:100vh;overflow-x:hidden}
+.page{display:none}.page.active{display:block}
+
+/* ── ページヘッダ ── */
+.page-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--rule);gap:10px;flex-wrap:wrap}
+.page-title{font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.page-sub{font-size:12px;color:var(--ink3);margin-top:3px;font-family:'DM Mono',monospace}
+
+/* ── カード ── */
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:18px}
+.card-title{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+
+/* ── フォーム ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.fg-full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:11.5px;font-weight:700;color:var(--ink2)}
+.fld label .req{color:var(--red);margin-left:3px}
+input[type=text],input[type=date],select,textarea{
+  font-family:'Zen Kaku Gothic New',sans-serif;font-size:14px;padding:9px 11px;
+  border:1px solid var(--rule2);border-radius:var(--r);background:var(--paper);
+  color:var(--ink);width:100%;outline:none;transition:border-color .15s,box-shadow .15s;line-height:1.5;
+  -webkit-appearance:none;appearance:none;
+}
+input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12);background:var(--surface);
+}
+textarea{resize:vertical;min-height:70px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a29e' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.form-actions{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--rule);flex-wrap:wrap}
+
+/* ── ボタン ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--r);font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:all .12s;white-space:nowrap;line-height:1;-webkit-tap-highlight-color:transparent}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-primary:hover{background:#1d4ed8}.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:transparent;color:var(--ink2);border-color:var(--rule2)}.btn-ghost:hover{background:var(--paper)}
+.btn-success{background:var(--green-bg);color:var(--green);border-color:var(--green-bd);font-size:12px;padding:6px 12px}.btn-success:hover{background:#dcfce7}
+.btn-danger{background:transparent;color:var(--red);border-color:var(--red-bd);font-size:12px;padding:6px 12px}.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-full{width:100%;justify-content:center}
+
+/* ── バッジ ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;font-family:'DM Mono',monospace;white-space:nowrap}
+.b-blue{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd)}
+.b-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+.b-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.b-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.b-gray{background:var(--paper);color:var(--ink3);border:1px solid var(--rule2)}
+
+/* ── テーブル ── */
+.tbl-wrap{border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead tr{background:var(--paper)}
+th{text-align:left;padding:9px 12px;font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.4px;text-transform:uppercase;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--rule);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.r-row:hover td{background:var(--paper)}
+.empty-cell{text-align:center;color:var(--ink3);padding:32px!important;font-size:13px;font-style:italic}
+
+/* ── カードリスト（モバイル向けリスト表示） ── */
+.m-list{display:flex;flex-direction:column;gap:10px}
+.m-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.m-card-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.m-card-name{font-size:14px;font-weight:700}
+.m-card-sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.m-card-ft{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* ── 復習セクション ── */
+.rv-section{margin-bottom:18px}
+.rv-section-label{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:12px;font-weight:700;border-radius:var(--r-lg) var(--r-lg) 0 0;border:1px solid var(--rule)}
+.rv-section-label.overdue{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.rv-section-label.today{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.rv-section-label.upcoming{background:var(--paper);color:var(--ink2)}
+.rv-section-body{border:1px solid var(--rule);border-top:none;border-radius:0 0 var(--r-lg) var(--r-lg);overflow:hidden}
+.rv-section-count{margin-left:auto;font-family:'DM Mono',monospace}
+
+/* ── 統計グリッド ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.stat-num{font-size:26px;font-weight:700;font-family:'DM Mono',monospace;line-height:1}
+.stat-num.red{color:var(--red)}.stat-num.amber{color:var(--amber)}.stat-num.green{color:var(--green)}.stat-num.blue{color:var(--accent)}
+.stat-unit{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* ── フィルタバー ── */
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-bar select{min-width:110px;width:auto;font-size:12.5px;padding:7px 10px}
+
+/* ── タブ ── */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab-btn{padding:7px 13px;border-radius:var(--r);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--rule2);background:var(--surface);color:var(--ink2);transition:all .1s;font-family:'Zen Kaku Gothic New',sans-serif;-webkit-tap-highlight-color:transparent}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+
+/* ── ランキングバー ── */
+.rank-list{display:flex;flex-direction:column;gap:9px}
+.rank-row{display:flex;align-items:center;gap:8px}
+.rank-num{font-size:12px;font-weight:700;font-family:'DM Mono',monospace;color:var(--ink3);min-width:20px;text-align:center}
+.rank-num.top{color:var(--amber)}
+.rank-label{min-width:0;flex:0 0 130px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-track{flex:1;height:9px;background:var(--paper);border-radius:999px;border:1px solid var(--rule);overflow:hidden}
+.rank-fill{height:100%;border-radius:999px;transition:width .4s}
+.rank-count{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;min-width:26px;text-align:right;color:var(--ink2)}
+
+/* ── ミス種別 ── */
+.et-計算ミス{--ec:var(--amber);--eb:var(--amber-bg);--ed:var(--amber-bd)}
+.et-暗記不足{--ec:var(--red);--eb:var(--red-bg);--ed:var(--red-bd)}
+.et-理解不足{--ec:var(--purple);--eb:var(--purple-bg);--ed:var(--purple-bd)}
+.et-ケアレスミス{--ec:var(--teal);--eb:var(--teal-bg);--ed:var(--teal-bd)}
+.et-badge{background:var(--eb);color:var(--ec);border:1px solid var(--ed);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+
+/* 科目バッジ */
+.sub-数学{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.sub-英語{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.sub-国語{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.sub-理科{background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4}
+.sub-社会{background:#fdf4ff;color:#7e22ce;border:1px solid #e9d5ff}
+.sub-default{background:var(--paper);color:var(--ink2);border:1px solid var(--rule2)}
+
+/* ── モーダル ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;width:100%;max-height:90vh;overflow-y:auto}
+.modal-hd{padding:16px 20px 14px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-size:15px;font-weight:700;flex:1;min-width:0}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink3);padding:4px 6px;border-radius:var(--r);-webkit-tap-highlight-color:transparent}
+.modal-body{padding:18px 20px 32px}
+.detail-section{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.detail-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.detail-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin-bottom:5px}
+.detail-value{font-size:13.5px;color:var(--ink);line-height:1.7;white-space:pre-wrap}
+.correct-answer{color:var(--green);font-weight:700}
+.wrong-answer{color:var(--red);font-weight:700}
+
+/* ── トースト ── */
+#toast{position:fixed;bottom:calc(var(--nav-h) + 12px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:var(--r);font-size:13px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;z-index:9999;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ レスポンシブ ═══ */
+@media(max-width:700px){
+  #app{flex-direction:column}
+  #sidebar{display:none}
+  #bottom-nav{display:block}
+  #main{
+    padding:16px 14px;
+    padding-bottom:calc(var(--nav-h) + var(--safe-b) + 16px);
+    min-height:100vh;
+  }
+  .page-title{font-size:18px}
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .form-grid{grid-template-columns:1fr 1fr}
+  table{min-width:0}
+  th,td{padding:8px 10px;font-size:12px}
+  .rank-label{flex:0 0 100px}
+  .card{padding:16px 14px}
+  /* テーブル→カード切替 */
+  .rv-tbl{display:none}
+  .rv-cards{display:flex;flex-direction:column;gap:10px;padding:10px}
+}
+@media(min-width:701px){
+  .rv-cards{display:none}
+  .overlay{align-items:center;padding:20px}
+  .modal{border-radius:var(--r-lg);max-width:600px}
+  #toast{bottom:28px}
+}
+@media(max-width:480px){
+  .form-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  #ranking-content{grid-template-columns:1fr!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ デスクトップ サイドバー ═══ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-name">まなびログ</div>
+    <div class="sb-logo-sub">mistake tracker</div>
+  </div>
+  <div class="sb-section">メイン</div>
+  <div class="sb-item active" data-page="register" onclick="nav('register')"><span class="sb-icon">✏️</span>間違い登録</div>
+  <div class="sb-item" data-page="review" onclick="nav('review')"><span class="sb-icon">📋</span>未復習一覧<span class="sb-badge" id="sb-badge" style="display:none">0</span></div>
+  <div class="sb-section">分析</div>
+  <div class="sb-item" data-page="ranking" onclick="nav('ranking')"><span class="sb-icon">📊</span>弱点ランキング</div>
+  <div class="sb-item" data-page="history" onclick="nav('history')"><span class="sb-icon">🗂️</span>復習履歴</div>
+  <div class="sb-section">設定</div>
+  <div class="sb-item" data-page="settings" onclick="nav('settings')"><span class="sb-icon">⚙️</span>生徒・単元管理</div>
+  <div class="sb-footer" id="sb-footer">—</div>
+</nav>
+
+<!-- ═══ モバイル 下ナビ ═══ -->
+<div id="bottom-nav">
+  <div class="bnav-inner">
+    <button class="bnav-item active" data-page="register" onclick="nav('register')">
+      <span class="bnav-icon">✏️</span><span>登録</span>
+    </button>
+    <button class="bnav-item" data-page="review" onclick="nav('review')">
+      <span class="bnav-icon">📋</span><span>未復習</span>
+      <span class="bnav-badge" id="bn-badge" style="display:none">0</span>
+    </button>
+    <button class="bnav-item" data-page="ranking" onclick="nav('ranking')">
+      <span class="bnav-icon">📊</span><span>弱点</span>
+    </button>
+    <button class="bnav-item" data-page="history" onclick="nav('history')">
+      <span class="bnav-icon">🗂️</span><span>履歴</span>
+    </button>
+    <button class="bnav-item" data-page="settings" onclick="nav('settings')">
+      <span class="bnav-icon">⚙️</span><span>設定</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ メイン ═══ -->
+<main id="main">
+
+<!-- ① 間違い登録 -->
+<div id="page-register" class="page active">
+  <div class="page-hd">
+    <div><div class="page-title">✏️ 間違い登録</div><div class="page-sub">問題・ミスの詳細を記録</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="clearRegForm()">クリア</button>
+  </div>
+  <div class="card">
+    <div class="card-title">👤 基本情報</div>
+    <div class="form-grid">
+      <div class="fld"><label>生徒<span class="req">*</span></label><select id="r-student"></select></div>
+      <div class="fld"><label>科目<span class="req">*</span></label><select id="r-subject" onchange="updateUnits()"></select></div>
+      <div class="fld"><label>単元<span class="req">*</span></label><select id="r-unit"></select></div>
+      <div class="fld"><label>ミス種別<span class="req">*</span></label>
+        <select id="r-etype">
+          <option value="">選択してください</option>
+          <option>計算ミス</option><option>暗記不足</option>
+          <option>理解不足</option><option>ケアレスミス</option>
+        </select>
+      </div>
+      <div class="fld"><label>発生日<span class="req">*</span></label><input type="date" id="r-date"></div>
+      <div class="fld"><label>復習期限<span class="req">*</span></label><input type="date" id="r-deadline"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 問題の詳細</div>
+    <div class="fld" style="margin-bottom:12px"><label>問題内容</label><textarea id="r-question" placeholder="例：次の二次方程式を解け。x²-5x+6=0" rows="3"></textarea></div>
+    <div class="fld" style="margin-bottom:12px"><label>正答</label><textarea id="r-correct" placeholder="例：x=2, x=3" rows="2"></textarea></div>
+    <div class="fld" style="margin-bottom:12px"><label>生徒の誤答</label><textarea id="r-wrong" placeholder="例：x=2, x=-3" rows="2"></textarea></div>
+    <div class="fld"><label>ミスの原因メモ</label><textarea id="r-memo" placeholder="例：因数分解で符号を確認しなかった" rows="3"></textarea></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" onclick="submitMistake()">📌 登録する</button>
+    <button class="btn btn-ghost" onclick="clearRegForm()">リセット</button>
+  </div>
+</div>
+
+<!-- ② 未復習一覧 -->
+<div id="page-review" class="page">
+  <div class="page-hd"><div><div class="page-title">📋 未復習一覧</div><div class="page-sub">期限順に分類表示</div></div></div>
+  <div class="stat-grid" id="review-stats"></div>
+  <div class="filter-bar">
+    <select id="rv-student" onchange="renderReview()"><option value="">全生徒</option></select>
+    <select id="rv-subject" onchange="renderReview()"><option value="">全科目</option></select>
+    <select id="rv-etype" onchange="renderReview()">
+      <option value="">全種別</option>
+      <option>計算ミス</option><option>暗記不足</option>
+      <option>理解不足</option><option>ケアレスミス</option>
+    </select>
+  </div>
+  <div id="review-list"></div>
+</div>
+
+<!-- ③ 弱点ランキング -->
+<div id="page-ranking" class="page">
+  <div class="page-hd"><div><div class="page-title">📊 弱点ランキング</div><div class="page-sub">単元別・ミス種別の集計</div></div></div>
+  <div class="tabs" id="ranking-tabs"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px" id="ranking-content"></div>
+</div>
+
+<!-- ④ 復習履歴 -->
+<div id="page-history" class="page">
+  <div class="page-hd"><div><div class="page-title">🗂️ 復習履歴</div><div class="page-sub">復習完了した記録</div></div></div>
+  <div class="filter-bar">
+    <select id="h-student" onchange="renderHistory()"><option value="">全生徒</option></select>
+    <select id="h-subject" onchange="renderHistory()"><option value="">全科目</option></select>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- ⑤ 設定 -->
+<div id="page-settings" class="page">
+  <div class="page-hd"><div><div class="page-title">⚙️ 生徒・単元管理</div><div class="page-sub">マスタデータの登録</div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div>
+      <div class="card">
+        <div class="card-title">👤 生徒を追加</div>
+        <div class="fld" style="margin-bottom:10px"><label>氏名<span class="req">*</span></label><input type="text" id="ns-name" placeholder="田中 花子"></div>
+        <div class="fld" style="margin-bottom:14px"><label>学年</label>
+          <select id="ns-grade"><option value="">-</option>
+            <option>小4</option><option>小5</option><option>小6</option>
+            <option>中1</option><option>中2</option><option>中3</option>
+            <option>高1</option><option>高2</option><option>高3</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addStudent()">＋ 追加</button>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>氏名</th><th>学年</th><th></th></tr></thead><tbody id="students-tb"></tbody></table></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">📚 科目・単元を追加</div>
+        <div class="fld" style="margin-bottom:10px"><label>科目<span class="req">*</span></label><input type="text" id="nu-subject" placeholder="数学" list="subject-list"><datalist id="subject-list"></datalist></div>
+        <div class="fld" style="margin-bottom:14px"><label>単元名<span class="req">*</span></label><input type="text" id="nu-unit" placeholder="二次方程式"></div>
+        <button class="btn btn-primary btn-sm" onclick="addUnit()">＋ 追加</button>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>科目</th><th>単元</th><th></th></tr></thead><tbody id="units-tb"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div><!-- #app -->
+
+<!-- 詳細モーダル -->
+<div class="overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-title">問題の詳細</div>
+      <button class="modal-close" onclick="closeDetailDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ───── DB ─────
+const DB={
+  _k:{s:'ml_students',u:'ml_units',m:'ml_mistakes'},
+  get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v))},
+  students(){return this.get(this._k.s)},
+  units(){return this.get(this._k.u)},
+  mistakes(){return this.get(this._k.m)},
+  saveStudents(d){this.set(this._k.s,d)},
+  saveUnits(d){this.set(this._k.u,d)},
+  saveMistakes(d){this.set(this._k.m,d)},
+};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{if(!d)return'—';const[y,m,dy]=d.split('-');return`${y}/${m}/${dy}`};
+
+function dlStatus(dl){
+  if(!dl)return{label:'—',cls:'',group:'upcoming'};
+  const t=today();
+  if(dl<t) return{label:'期限超過',cls:'b-red',group:'overdue'};
+  if(dl===t)return{label:'本日期限',cls:'b-amber',group:'today'};
+  const days=Math.ceil((new Date(dl)-new Date(t))/86400000);
+  return{label:`あと${days}日`,cls:'b-gray',group:'upcoming'};
+}
+function subClass(s){
+  const m={'数学':'sub-数学','英語':'sub-英語','国語':'sub-国語','理科':'sub-理科','社会':'sub-社会'};
+  return'badge '+(m[s]||'sub-default');
+}
+function etBadge(et){
+  return et?`<span class="et-badge et-${et}">${et}</span>`:'<span class="badge b-gray">未設定</span>';
+}
+function escH(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+
+// ───── ナビ ─────
+const pageRender={register:setupRegisterForm,review:renderReview,ranking:renderRanking,history:renderHistory,settings:renderSettings};
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item,.bnav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll(`[data-page="${page}"]`).forEach(el=>el.classList.add('active'));
+  pageRender[page]?.();
+  window.scrollTo(0,0);
+}
+
+// ───── グローバル更新 ─────
+function globalUpdate(){
+  const n=DB.mistakes().filter(m=>!m.reviewedAt).length;
+  ['sb-badge','bn-badge'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.style.display=n>0?'inline':'none';el.textContent=n;
+  });
+  document.getElementById('sb-footer').textContent=`${DB.mistakes().length} 件登録中`;
+}
+
+// ───── ① 登録 ─────
+function setupRegisterForm(){
+  const S=DB.students();
+  const sel=document.getElementById('r-student'),prev=sel.value;
+  sel.innerHTML='<option value="">生徒を選択</option>'+S.map(s=>`<option value="${s.id}"${s.id===prev?' selected':''}>${s.name}${s.grade?'（'+s.grade+'）':''}</option>`).join('');
+  const U=DB.units(),subs=[...new Set(U.map(u=>u.subject))];
+  const ss=document.getElementById('r-subject'),prevS=ss.value;
+  ss.innerHTML='<option value="">科目を選択</option>'+subs.map(s=>`<option${s===prevS?' selected':''}>${s}</option>`).join('');
+  updateUnits();
+  if(!document.getElementById('r-date').value)document.getElementById('r-date').value=today();
+  if(!document.getElementById('r-deadline').value){const d=new Date();d.setDate(d.getDate()+7);document.getElementById('r-deadline').value=d.toISOString().slice(0,10);}
+}
+function updateUnits(){
+  const sub=document.getElementById('r-subject').value;
+  const U=DB.units().filter(u=>!sub||u.subject===sub);
+  document.getElementById('r-unit').innerHTML='<option value="">単元を選択</option>'+U.map(u=>`<option value="${u.id}">${u.subject} — ${u.name}</option>`).join('');
+}
+function submitMistake(){
+  const sid=document.getElementById('r-student').value;
+  const sub=document.getElementById('r-subject').value;
+  const uid_=document.getElementById('r-unit').value;
+  const et=document.getElementById('r-etype').value;
+  const dt=document.getElementById('r-date').value;
+  const dl=document.getElementById('r-deadline').value;
+  if(!sid)return alert('生徒を選択してください');
+  if(!sub)return alert('科目を選択してください');
+  if(!uid_)return alert('単元を選択してください');
+  if(!et)return alert('ミス種別を選択してください');
+  if(!dt||!dl)return alert('日付を入力してください');
+  const M=DB.mistakes();
+  M.push({id:uid(),studentId:sid,subject:sub,unitId:uid_,etype:et,date:dt,deadline:dl,
+    question:document.getElementById('r-question').value.trim(),
+    correct:document.getElementById('r-correct').value.trim(),
+    wrong:document.getElementById('r-wrong').value.trim(),
+    memo:document.getElementById('r-memo').value.trim(),
+    reviewedAt:null,createdAt:today()});
+  DB.saveMistakes(M);globalUpdate();
+  ['r-student','r-etype','r-question','r-correct','r-wrong','r-memo'].forEach(id=>document.getElementById(id).value='');
+  showToast('✅ 登録しました！');
+}
+function clearRegForm(){
+  ['r-student','r-subject','r-unit','r-etype','r-question','r-correct','r-wrong','r-memo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('r-date').value=today();
+  const d=new Date();d.setDate(d.getDate()+7);document.getElementById('r-deadline').value=d.toISOString().slice(0,10);
+  updateUnits();
+}
+
+// ───── ② 未復習一覧 ─────
+function renderReview(){
+  const M=DB.mistakes().filter(m=>!m.reviewedAt);
+  const S=DB.students(),U=DB.units(),t=today();
+  const rvStu=document.getElementById('rv-student'),prev=rvStu.value;
+  rvStu.innerHTML='<option value="">全生徒</option>'+S.map(s=>`<option value="${s.id}"${s.id===prev?' selected':''}>${s.name}</option>`).join('');
+  const subs=[...new Set(DB.units().map(u=>u.subject))];
+  const rvSub=document.getElementById('rv-subject'),prevS=rvSub.value;
+  rvSub.innerHTML='<option value="">全科目</option>'+subs.map(s=>`<option${s===prevS?' selected':''}>${s}</option>`).join('');
+  let data=M;
+  if(rvStu.value)data=data.filter(m=>m.studentId===rvStu.value);
+  if(rvSub.value)data=data.filter(m=>m.subject===rvSub.value);
+  const etyF=document.getElementById('rv-etype').value;
+  if(etyF)data=data.filter(m=>m.etype===etyF);
+  const overdue =data.filter(m=>m.deadline<t).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const todayD  =data.filter(m=>m.deadline===t);
+  const upcoming=data.filter(m=>m.deadline>t).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  document.getElementById('review-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">期限超過</div><div class="stat-num red">${M.filter(m=>m.deadline<t).length}</div><div class="stat-unit">件</div></div>
+    <div class="stat-card"><div class="stat-label">本日期限</div><div class="stat-num amber">${M.filter(m=>m.deadline===t).length}</div><div class="stat-unit">件</div></div>
+    <div class="stat-card"><div class="stat-label">今後の予定</div><div class="stat-num blue">${M.filter(m=>m.deadline>t).length}</div><div class="stat-unit">件</div></div>
+    <div class="stat-card"><div class="stat-label">合計未復習</div><div class="stat-num">${M.length}</div><div class="stat-unit">件</div></div>`;
+  const container=document.getElementById('review-list');
+  if(!data.length){container.innerHTML='<div class="card" style="text-align:center;color:var(--ink3);padding:32px">未復習の間違いはありません 🎉</div>';return;}
+  container.innerHTML=[
+    buildRvSection(overdue, '🚨 期限超過','overdue'),
+    buildRvSection(todayD,  '⏰ 本日期限','today'),
+    buildRvSection(upcoming,'📅 今後の復習予定','upcoming'),
+  ].join('');
+}
+
+function buildRvSection(items,label,cls){
+  if(!items.length)return'';
+  const S=DB.students(),U=DB.units();
+  // テーブル行（デスクトップ）
+  const trows=items.map(m=>{
+    const s=S.find(x=>x.id===m.studentId),u=U.find(x=>x.id===m.unitId),st=dlStatus(m.deadline);
+    return`<tr class="r-row">
+      <td><strong>${s?.name||'?'}</strong></td>
+      <td><span class="${subClass(m.subject)}">${m.subject}</span><div style="font-size:11px;margin-top:2px;color:var(--ink2)">${u?.name||'?'}</div></td>
+      <td>${etBadge(m.etype)}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span><div style="font-size:11px;color:var(--ink3);margin-top:2px">${fmtDate(m.deadline)}</div></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openDetail('${m.id}')">詳細</button></td>
+      <td><button class="btn btn-success" onclick="markReviewed('${m.id}')">✓ 完了</button></td>
+    </tr>`;
+  }).join('');
+  // カード（モバイル）
+  const cards=items.map(m=>{
+    const s=S.find(x=>x.id===m.studentId),u=U.find(x=>x.id===m.unitId),st=dlStatus(m.deadline);
+    return`<div class="m-card">
+      <div class="m-card-hd">
+        <div><div class="m-card-name">${s?.name||'?'}</div>
+          <div class="m-card-sub"><span class="${subClass(m.subject)}">${m.subject}</span> ${u?.name||'?'}</div>
+        </div>
+        <span class="badge ${st.cls}">${st.label}</span>
+      </div>
+      <div>${etBadge(m.etype)}</div>
+      <div class="m-card-ft">
+        <span style="font-size:11px;color:var(--ink3)">${fmtDate(m.deadline)}</span>
+        <button class="btn btn-ghost btn-sm" onclick="openDetail('${m.id}')">詳細</button>
+        <button class="btn btn-success" onclick="markReviewed('${m.id}')">✓ 完了</button>
+      </div>
+    </div>`;
+  }).join('');
+  return`<div class="rv-section">
+    <div class="rv-section-label ${cls}"><span>${label}</span><span class="rv-section-count">${items.length}件</span></div>
+    <div class="rv-section-body">
+      <div class="rv-tbl"><table><thead><tr><th>生徒</th><th>科目・単元</th><th>種別</th><th>期限</th><th></th><th>操作</th></tr></thead><tbody>${trows}</tbody></table></div>
+      <div class="rv-cards">${cards}</div>
+    </div>
+  </div>`;
+}
+
+function markReviewed(id){
+  const M=DB.mistakes(),m=M.find(x=>x.id===id);
+  if(m)m.reviewedAt=today();
+  DB.saveMistakes(M);globalUpdate();renderReview();showToast('✅ 復習完了！');
+}
+
+// ───── ③ 弱点ランキング ─────
+let rankStu=null;
+function renderRanking(){
+  const S=DB.students();
+  if(!S.length){document.getElementById('ranking-tabs').innerHTML='';document.getElementById('ranking-content').innerHTML='<p style="color:var(--ink3)">生徒が登録されていません</p>';return;}
+  if(!rankStu||!S.find(s=>s.id===rankStu))rankStu=S[0].id;
+  document.getElementById('ranking-tabs').innerHTML=S.map(s=>`<button class="tab-btn${s.id===rankStu?' active':''}" onclick="setRankStu('${s.id}')">${s.name}</button>`).join('');
+  renderRankingContent();
+}
+function setRankStu(id){rankStu=id;renderRanking();}
+function renderRankingContent(){
+  const M=DB.mistakes().filter(m=>m.studentId===rankStu);
+  const U=DB.units(),S=DB.students(),stu=S.find(s=>s.id===rankStu);
+  const unitMap={},etMap={},subMap={};
+  M.forEach(m=>{
+    const u=U.find(x=>x.id===m.unitId);
+    const key=u?`${m.subject}｜${u.name}`:m.subject;
+    unitMap[key]=(unitMap[key]||0)+1;
+    etMap[m.etype]=(etMap[m.etype]||0)+1;
+    subMap[m.subject]=(subMap[m.subject]||0)+1;
+  });
+  const uRank=Object.entries(unitMap).sort((a,b)=>b[1]-a[1]),maxU=uRank[0]?.[1]||1;
+  const eRank=Object.entries(etMap).sort((a,b)=>b[1]-a[1]),maxE=eRank[0]?.[1]||1;
+  const eColors={'計算ミス':'#d97706','暗記不足':'#dc2626','理解不足':'#7c3aed','ケアレスミス':'#0d9488'};
+  const total=M.length,unreview=M.filter(m=>!m.reviewedAt).length;
+  const subRows=Object.entries(subMap).sort((a,b)=>b[1]-a[1]).map(([s,c])=>`<tr><td style="padding:4px 0"><span class="${subClass(s)}">${s}</span></td><td style="text-align:right;font-family:'DM Mono',monospace;font-weight:700">${c}</td></tr>`).join('');
+  const uHTML=uRank.length?uRank.slice(0,10).map(([l,c],i)=>`<div class="rank-row"><div class="rank-num${i<3?' top':''}">${i+1}</div><div class="rank-label" title="${l}">${l}</div><div class="rank-track"><div class="rank-fill" style="width:${Math.round(c/maxU*100)}%;background:#2563eb"></div></div><div class="rank-count">${c}</div></div>`).join(''):'<p style="color:var(--ink3);font-size:13px">データなし</p>';
+  const eHTML=eRank.length?eRank.map(([l,c],i)=>`<div class="rank-row"><div class="rank-num${i<1?' top':''}">${i+1}</div><div class="rank-label">${l}</div><div class="rank-track"><div class="rank-fill" style="width:${Math.round(c/maxE*100)}%;background:${eColors[l]||'#888'}"></div></div><div class="rank-count">${c}</div></div>`).join(''):'<p style="color:var(--ink3);font-size:13px">データなし</p>';
+  document.getElementById('ranking-content').innerHTML=`
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">📌 ${stu?.name} の概要</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:${subRows?'14px':'0'}">
+          <div style="background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:12px 14px"><div class="stat-label">累計間違い</div><div class="stat-num blue">${total}</div></div>
+          <div style="background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:12px 14px"><div class="stat-label">未復習</div><div class="stat-num ${unreview>0?'red':'green'}">${unreview}</div></div>
+        </div>
+        ${subRows?`<div style="border-top:1px solid var(--rule);padding-top:12px;margin-top:0"><div class="card-title" style="margin-bottom:8px">📚 科目別</div><table style="width:100%;border-collapse:collapse;font-size:13px">${subRows}</table></div>`:''}
+      </div>
+      <div class="card"><div class="card-title">🔴 ミス種別ランキング</div><div class="rank-list">${eHTML}</div></div>
+    </div>
+    <div><div class="card"><div class="card-title">📖 弱点単元ランキング（上位10）</div><div class="rank-list">${uHTML}</div></div></div>`;
+}
+
+// ───── ④ 復習履歴 ─────
+function renderHistory(){
+  const M=DB.mistakes().filter(m=>m.reviewedAt),S=DB.students(),U=DB.units();
+  const hStu=document.getElementById('h-student'),prev=hStu.value;
+  hStu.innerHTML='<option value="">全生徒</option>'+S.map(s=>`<option value="${s.id}"${s.id===prev?' selected':''}>${s.name}</option>`).join('');
+  const subs=[...new Set(DB.units().map(u=>u.subject))];
+  const hSub=document.getElementById('h-subject'),prevS=hSub.value;
+  hSub.innerHTML='<option value="">全科目</option>'+subs.map(s=>`<option${s===prevS?' selected':''}>${s}</option>`).join('');
+  let data=M;
+  if(hStu.value)data=data.filter(m=>m.studentId===hStu.value);
+  if(hSub.value)data=data.filter(m=>m.subject===hSub.value);
+  data=data.slice().reverse();
+  const el=document.getElementById('history-list');
+  if(!data.length){el.innerHTML='<div class="card" style="text-align:center;color:var(--ink3);padding:28px">復習完了した記録はありません</div>';return;}
+  // モバイルカード
+  const cards=data.map(m=>{
+    const s=S.find(x=>x.id===m.studentId),u=U.find(x=>x.id===m.unitId);
+    return`<div class="m-card">
+      <div class="m-card-hd">
+        <div><div class="m-card-name">${s?.name||'?'}</div><div class="m-card-sub"><span class="${subClass(m.subject)}">${m.subject}</span> ${u?.name||'?'}</div></div>
+        <span class="badge b-green">✓ ${fmtDate(m.reviewedAt)}</span>
+      </div>
+      <div>${etBadge(m.etype)}</div>
+      <div class="m-card-ft">
+        <span style="font-size:11px;color:var(--ink3)">発生 ${fmtDate(m.date)}</span>
+        <button class="btn btn-ghost btn-sm" onclick="openDetail('${m.id}')">詳細</button>
+        <button class="btn btn-danger btn-sm" onclick="unmarkReviewed('${m.id}')">取消</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML=`<div class="m-list">${cards}</div>`;
+}
+function unmarkReviewed(id){
+  if(!confirm('復習完了を取り消しますか？'))return;
+  const M=DB.mistakes(),m=M.find(x=>x.id===id);if(m)m.reviewedAt=null;
+  DB.saveMistakes(M);globalUpdate();renderHistory();
+}
+
+// ───── ⑤ 設定 ─────
+function renderSettings(){
+  const S=DB.students();
+  document.getElementById('students-tb').innerHTML=S.length?S.map(s=>`<tr><td>${s.name}</td><td><span class="badge b-blue">${s.grade||'—'}</span></td><td><button class="btn btn-danger btn-sm" onclick="delStudent('${s.id}')">削除</button></td></tr>`).join(''):'<tr><td class="empty-cell" colspan="3">未登録</td></tr>';
+  const U=DB.units();
+  document.getElementById('units-tb').innerHTML=U.length?U.map(u=>`<tr><td><span class="${subClass(u.subject)}">${u.subject}</span></td><td>${u.name}</td><td><button class="btn btn-danger btn-sm" onclick="delUnit('${u.id}')">削除</button></td></tr>`).join(''):'<tr><td class="empty-cell" colspan="3">未登録</td></tr>';
+  const dl=document.getElementById('subject-list');
+  dl.innerHTML=[...new Set(U.map(u=>u.subject))].map(s=>`<option value="${s}">`).join('');
+}
+function addStudent(){
+  const name=document.getElementById('ns-name').value.trim();
+  if(!name)return alert('氏名を入力してください');
+  const S=DB.students();S.push({id:uid(),name,grade:document.getElementById('ns-grade').value,createdAt:today()});
+  DB.saveStudents(S);document.getElementById('ns-name').value='';document.getElementById('ns-grade').value='';
+  renderSettings();globalUpdate();showToast('生徒を追加しました');
+}
+function delStudent(id){
+  if(!confirm('削除しますか？'))return;
+  DB.saveStudents(DB.students().filter(s=>s.id!==id));
+  DB.saveMistakes(DB.mistakes().filter(m=>m.studentId!==id));
+  renderSettings();globalUpdate();
+}
+function addUnit(){
+  const sub=document.getElementById('nu-subject').value.trim(),name=document.getElementById('nu-unit').value.trim();
+  if(!sub||!name)return alert('科目と単元名を入力してください');
+  const U=DB.units();U.push({id:uid(),subject:sub,name,createdAt:today()});
+  DB.saveUnits(U);document.getElementById('nu-subject').value='';document.getElementById('nu-unit').value='';
+  renderSettings();showToast('単元を追加しました');
+}
+function delUnit(id){
+  if(!confirm('削除しますか？'))return;
+  DB.saveUnits(DB.units().filter(u=>u.id!==id));renderSettings();
+}
+
+// ───── 詳細モーダル ─────
+function openDetail(id){
+  const m=DB.mistakes().find(x=>x.id===id);if(!m)return;
+  const S=DB.students(),U=DB.units();
+  const s=S.find(x=>x.id===m.studentId),u=U.find(x=>x.id===m.unitId),st=dlStatus(m.deadline);
+  document.getElementById('modal-title').innerHTML=`<span class="${subClass(m.subject)}">${m.subject}</span><span style="font-size:13px;font-weight:400;margin-left:8px">${u?.name||'?'}</span>`;
+  document.getElementById('modal-body').innerHTML=`
+    <div class="detail-section">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        ${etBadge(m.etype)}
+        <span style="font-size:13px;color:var(--ink2)">${s?.name||'?'}${s?.grade?'（'+s.grade+'）':''}</span>
+        <span style="font-size:11px;color:var(--ink3)">発生：${fmtDate(m.date)}</span>
+        ${m.reviewedAt?`<span class="badge b-green">✓ 復習完了 ${fmtDate(m.reviewedAt)}</span>`:`<span class="badge ${st.cls}">期限：${fmtDate(m.deadline)}（${st.label}）</span>`}
+      </div>
+    </div>
+    ${m.question?`<div class="detail-section"><div class="detail-label">問題内容</div><div class="detail-value">${escH(m.question)}</div></div>`:''}
+    ${(m.correct||m.wrong)?`<div class="detail-section"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${m.correct?`<div><div class="detail-label">✅ 正答</div><div class="detail-value correct-answer">${escH(m.correct)}</div></div>`:''}
+      ${m.wrong?`<div><div class="detail-label">❌ 誤答</div><div class="detail-value wrong-answer">${escH(m.wrong)}</div></div>`:''}
+    </div></div>`:''}
+    ${m.memo?`<div class="detail-section"><div class="detail-label">📌 原因メモ</div><div class="detail-value">${escH(m.memo)}</div></div>`:''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      ${!m.reviewedAt?`<button class="btn btn-success" onclick="markReviewed('${m.id}');closeDetailDirect()">✓ 復習完了にする</button>`:`<button class="btn btn-danger" onclick="unmarkReviewed('${m.id}');closeDetailDirect()">取消</button>`}
+      <button class="btn btn-ghost" onclick="closeDetailDirect()">閉じる</button>
+    </div>`;
+  document.getElementById('detail-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeDetail(e){if(e.target===document.getElementById('detail-overlay'))closeDetailDirect();}
+function closeDetailDirect(){document.getElementById('detail-overlay').classList.remove('open');document.body.style.overflow='';}
+
+// ───── トースト ─────
+let toastT=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ───── 初期化 ─────
+(function(){
+  if(!DB.students().length){
+    DB.saveStudents([
+      {id:'s1',name:'田中 花子',grade:'中2',createdAt:today()},
+      {id:'s2',name:'山田 太郎',grade:'中3',createdAt:today()},
+    ]);
+  }
+  if(!DB.units().length){
+    DB.saveUnits([
+      {id:'u1',subject:'数学',name:'二次方程式',createdAt:today()},
+      {id:'u2',subject:'数学',name:'微分積分',createdAt:today()},
+      {id:'u3',subject:'数学',name:'ベクトル',createdAt:today()},
+      {id:'u4',subject:'英語',name:'仮定法',createdAt:today()},
+      {id:'u5',subject:'英語',name:'分詞構文',createdAt:today()},
+      {id:'u6',subject:'理科',name:'酸化還元',createdAt:today()},
+    ]);
+  }
+  setupRegisterForm();
+  globalUpdate();
+  // Service Worker 登録
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
